@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE RECONOCIMINETO FACIAL - Sistema de Seguridad</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0e27;
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* Efecto de líneas de fondo */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(90deg, rgba(100, 255, 218, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(100, 255, 218, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            padding: 40px 20px;
+        }
+
+        /* Header minimalista */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 300;
+            letter-spacing: -1px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: #64ffda;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+        }
+
+        /* Contenedor principal */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Video container */
+        .video-wrapper {
+            background: rgba(15, 20, 40, 0.6);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #64ffda, transparent);
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .video-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Status bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #64ffda;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #64ffda;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #64ffda;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.95); }
+        }
+
+        .time-display {
+            font-size: 0.85rem;
+            color: #8892b0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Sidebar stats */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: rgba(15, 20, 40, 0.6);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(100, 255, 218, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            filter: grayscale(0.3);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 200;
+            color: #64ffda;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        /* System info card */
+        .system-info {
+            background: rgba(15, 20, 40, 0.4);
+            border: 1px solid rgba(100, 255, 218, 0.05);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: auto;
+        }
+
+        .info-title {
+            font-size: 0.75rem;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .tech-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tech-item {
+            font-size: 0.85rem;
+            color: #ccd6f6;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .tech-item::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: #64ffda;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .system-info {
+                grid-column: 1 / -1;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .sidebar {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .status-bar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        /* Número monoespaciado */
+        .mono {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>SISTEMA DE RECONOCIMINETO FACIAL</h1>
+        <div class="subtitle">Sistema de Seguridad Inteligente</div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Video principal -->
+        <div class="video-wrapper">
+            <div class="status-bar">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span>SISTEMA ACTIVO</span>
+                </div>
+                <div class="time-display mono" id="current-time">00:00:00</div>
+            </div>
+
+            <div class="video-container">
+                <img src="{{ url_for('video_feed') }}" alt="Video Feed">
+            </div>
+        </div>
+
+        <!-- Sidebar con estadísticas -->
+        <div class="sidebar">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">👤</span>
+                    <span class="stat-label">Detectados</span>
+                </div>
+                <div class="stat-value mono" id="faces-count">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">✓</span>
+                    <span class="stat-label">Reconocidos</span>
+                </div>
+                <div class="stat-value mono" id="recognized-count">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon">⏱</span>
+                    <span class="stat-label">Tiempo Activo</span>
+                </div>
+                <div class="stat-value mono" id="uptime">00:00</div>
+            </div>
+
+            <div class="system-info">
+                <div class="info-title">Stack Tecnológico</div>
+                <div class="tech-list">
+                    <div class="tech-item">Python 3.10</div>
+                    <div class="tech-item">OpenCV</div>
+                    <div class="tech-item">MediaPipe</div>
+                    <div class="tech-item">Face Recognition</div>
+                    <div class="tech-item">Flask</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Actualizar hora actual
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('es-PE', { hour12: false });
+        document.getElementById('current-time').textContent = timeString;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // Contador de tiempo activo
+    let seconds = 0;
+    setInterval(() => {
+        seconds++;
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        document.getElementById('uptime').textContent =
+            `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }, 1000);
+
+    // Simulación de estadísticas (reemplazar con datos reales)
+    setInterval(() => {
+        const facesCount = Math.floor(Math.random() * 4);
+        const recognizedCount = Math.floor(Math.random() * (facesCount + 1));
+        const fps = 28 + Math.floor(Math.random() * 3);
+
+        document.getElementById('faces-count').textContent = facesCount;
+        document.getElementById('recognized-count').textContent = recognizedCount;
+        document.getElementById('fps').textContent = fps;
+    }, 3000);
+</script>
+
+</body>
+</html>
